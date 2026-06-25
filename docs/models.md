@@ -1,15 +1,14 @@
 # Models
 
-All models consume the existing forecast input contract:
+All models consume the unified forecasting contract:
 
 ```text
-inputs: [batch, input_steps, airport, feature]
-prediction: [batch, forecast_steps, airport, target]
+inputs:     [batch, input_steps, panel, feature]
+prediction: [batch, forecast_steps, target_panel, target_feature]
 ```
 
-The current baseline task uses `[batch, 24, 4, 13] -> [batch, 24, 4, 1]`.
-The current baseline configuration keeps four-airport inputs and predicts
-Shenzhen-only targets: `[batch, 24, 4, 13] -> [batch, 24, 1, 1]`.
+The synthetic smoke baseline commonly uses
+`[batch, 24, 4, 13] -> [batch, 24, 1, 1]`.
 
 ## GRU
 
@@ -18,10 +17,11 @@ Faithful core:
 - uses `torch.nn.GRU` over the temporal dimension;
 - uses the final hidden state for direct multi-step prediction.
 
-Project adaptation:
+Framework adaptation:
 
-- airport and feature axes are flattened before the GRU;
-- a projection head maps the hidden state to `[forecast_steps, airport, target]`.
+- panel and feature axes are flattened before the GRU;
+- a projection head maps the hidden state to all forecast steps and target
+  panels/features.
 
 ## PatchTST
 
@@ -31,11 +31,11 @@ Faithful core, following "A Time Series is Worth 64 Words":
 - embeds patches as Transformer tokens;
 - applies a channel-independent shared Transformer encoder.
 
-Project adaptation:
+Framework adaptation:
 
-- airport and feature axes are treated as flattened variates;
-- the channel-independent horizon forecasts are projected to configured airport
-  target variables.
+- panel and feature axes are treated as flattened variates;
+- channel-independent forecasts are projected to configured target panels and
+  target features.
 
 ## iTransformer
 
@@ -46,11 +46,11 @@ Time Series Forecasting":
 - applies Transformer attention across variate tokens;
 - applies feed-forward blocks to the variate-token representations.
 
-Project adaptation:
+Framework adaptation:
 
-- airport and feature axes are flattened into variates;
-- per-variate horizon forecasts are projected to configured airport target
-  variables.
+- panel and feature axes are flattened into variates;
+- per-variate horizon forecasts are projected to configured target panels and
+  target features.
 
 ## DLinear
 
@@ -61,10 +61,10 @@ Forecasting?":
   average;
 - applies linear temporal projections to trend and seasonal components.
 
-Project adaptation:
+Framework adaptation:
 
-- flattened input variates are projected to the configured airport target
-  variables after the trend/seasonal forecast.
+- flattened input variates are projected to the configured target panels and
+  target features after the trend/seasonal forecast.
 
 ## TFPS
 
@@ -81,12 +81,12 @@ Forecasting Under Patch-level Distribution Shift":
 - concatenates time-domain and frequency-domain outputs before the forecast
   head.
 
-Project adaptation:
+Framework adaptation:
 
-- airport and feature axes are flattened into variates, matching the existing
+- panel and feature axes are flattened into variates, matching the existing
   PatchTST adaptation;
 - the final forecast head maps per-variate horizon forecasts to configured
-  airport target variables;
+  target panels and target features;
 - project-wide train-only normalization is used instead of adding RevIN by
   default;
 - the current unified Trainer only supports one supervised masked loss, so TFPS
@@ -116,7 +116,7 @@ Time Series Forecasting":
 - applies the hierarchical attention aggregation block before the direct
   forecast head.
 
-Project adaptation:
+Framework adaptation:
 
 - the released HCAN code wraps several backbone forecasters; this framework does
   not expose a generic backbone feature-map interface yet, so the current HCAN
@@ -150,12 +150,12 @@ Time Series Forecasting":
   non-stationary relationships;
 - decodes per-variate horizon forecasts from flattened patch representations.
 
-Project adaptation:
+Framework adaptation:
 
 - the current input contract does not provide a separate `x_mark_enc`, so the
-  last `shared_time_feature_count` per-airport features are treated as shared
-  time channels and appended once, matching the documented `series` layout;
-- airport-specific non-time features are flattened into variates, while shared
+  last `shared_time_feature_count` per-panel features are treated as shared
+  time channels and appended once, matching the documented `panel` layout;
+- panel-specific non-time features are flattened into variates, while shared
   time channels are excluded from the forecast head;
 - the model keeps the released code's per-window normalization /
   de-normalization inside `forward`, on top of the framework's train-only data

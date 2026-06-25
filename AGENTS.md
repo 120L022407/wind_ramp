@@ -1,17 +1,20 @@
-- # Project purpose
+- # Project Purpose
   
-  This repository is a maintainable research framework for airport wind-speed
-  forecasting.
+  This repository is a maintainable research framework for generic
+  multivariate time-series forecasting.
+  
+  The framework is designed around reusable, configuration-driven
+  infrastructure rather than dataset- or domain-specific pipelines.
   
   The framework will eventually support:
   
-  - multi-airport observation sequences;
-  - ERA5 point and grid data;
-  - 24-hour input to 24-hour forecasting;
+  - multi-panel observation sequences;
+  - gridded spatiotemporal inputs;
+  - multiple time resolutions;
   - multiple forecasting models;
-  - ramp and turning-point evaluation.
+  - configurable loss and evaluation setups.
   
-  # Current development stage
+  # Current Development Stage
   
   The project is being built from scratch.
   
@@ -19,36 +22,38 @@
   requested.
   
   The current priority is to establish architecture, interfaces, configuration,
-  tests, and repository rules before implementing multiple training models.
+  tests, and repository rules before expanding benchmark coverage.
 
-  ## Default experiment preference
+  ## Default Experiment Preference
 
   Unless a task explicitly requires another source or resolution, new training
   baselines and model-to-model comparisons should default to:
 
-  - data source: `series_15min`;
+  - data source: `panel_15min`;
   - task: past 24 hours to next 24 hours, i.e. `input_steps=96` and
     `forecast_steps=96`;
-  - target airport: `ZGSZ`.
+  - target panel: `panel_0`.
 
-  Hourly (`series`) configs remain supported for comparison and backward
-  compatibility, but they are no longer the default experimental starting point.
+  Hourly (`panel`) configs remain supported for comparison and backward
+  compatibility, but they are no longer the default experimental starting
+  point.
   
-  # Core rules
+  # Core Rules
   
   1. There must be exactly one Python training entry point.
   2. There must be exactly one Python evaluation entry point.
   3. New experiments must be represented by configuration, not copied scripts.
   4. Do not create experiment-specific Trainer classes.
-  5. Data shapes, variable names, units, masks, and time splits must be explicit.
-  6. Wind speed uses `m/s` internally.
+  5. Data shapes, variable names, units, masks, and time splits must be
+     explicit.
+  6. Units must be explicit in dataset metadata and documentation.
   7. Normalization statistics must only be fitted on the training split.
   8. Train, validation, and test data must preserve chronological order.
   9. Validation and test metrics must support evaluation only on real observed
-     points.
-  10. Tests must use synthetic or tiny fixture data, not real research data.
+     points when masks are provided.
+  10. Tests must use synthetic or tiny fixture data, not real benchmark data.
   
-  # Architecture rules
+  # Architecture Rules
   
   Generic modules must not contain experiment-name branches.
   
@@ -61,7 +66,7 @@
   Shell scripts may select a configuration and override operational settings,
   but must not become a second configuration system.
   
-  # Codex workflow
+  # Codex Workflow
   
   Create an execution plan only when a task changes:
   
@@ -90,18 +95,18 @@
   3. Wait for user approval only when changing architecture or public contracts.
   4. Move the plan to `docs/exec-plans/completed/` after implementation.
   
-  # Data documentation
+  # Data Documentation
   
   `docs/data.md` is the human-readable source of truth for supported dataset
   layouts, shapes, variable ordering, units, masks, and time resolutions.
   
-  Runtime metadata files are the executable source of truth and must be validated
-  against the documented data definitions.
+  Runtime metadata files are the executable source of truth and must be
+  validated against the documented data definitions.
   
   Read `docs/data.md` only when changing:
   
   - data loading or data configuration;
-  - airport or variable selection;
+  - panel or variable selection;
   - normalization;
   - window construction;
   - mask handling;
@@ -110,7 +115,7 @@
   Do not read `docs/data.md` for isolated model, loss, metric, logging, or
   documentation changes unless the task depends on data semantics.
   
-  # Validation policy
+  # Validation Policy
   
   Use the smallest relevant test scope:
   
@@ -124,9 +129,9 @@
   
   Do not run unrelated tests after every small change.
   
-  # Local execution restrictions
+  # Local Execution Restrictions
   
-  Do not run research training locally.
+  Do not run benchmark training locally.
   
   Local execution is limited to:
   
@@ -139,7 +144,7 @@
   
   Do not locally run:
   
-  - real research datasets;
+  - real benchmark datasets;
   - multi-epoch training;
   - hyperparameter searches;
   - benchmark experiments;
@@ -158,7 +163,7 @@
   Code identifiers, configuration keys, commands, filenames, and error messages
   may remain in English.
   
-  # Completion report
+  # Completion Report
   
   After implementation, report:
   

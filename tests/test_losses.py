@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import torch
 
-from windlab.losses import build_forecast_loss, masked_mse_loss
+from tsbench.losses import build_forecast_loss, masked_mse_loss
 
 
 def _loss_config(*terms: dict[str, Any]) -> SimpleNamespace:

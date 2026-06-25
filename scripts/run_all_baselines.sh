@@ -25,8 +25,8 @@ echo "Project root: ${PROJECT_ROOT}"
 echo "Python: ${PYTHON_BIN}"
 echo "Output root: ${OUTPUT_ROOT}"
 echo "Run evaluation: ${RUN_EVALUATION}"
-if [[ -n "${AIRPORT_WIND_DATA_ROOT:-}" ]]; then
-  echo "AIRPORT_WIND_DATA_ROOT: ${AIRPORT_WIND_DATA_ROOT}"
+if [[ -n "${TS_BENCHMARK_DATA_ROOT:-}" ]]; then
+  echo "TS_BENCHMARK_DATA_ROOT: ${TS_BENCHMARK_DATA_ROOT}"
 fi
 
 for config_path in "${BASELINE_CONFIGS[@]}"; do

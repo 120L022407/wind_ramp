@@ -9,7 +9,7 @@ import pytest
 from matplotlib.axes import Axes
 from numpy.typing import NDArray
 
-from windlab.reporting import (
+from tsbench.reporting import (
     ReportingError,
     build_fixed_lead_series,
     save_test_prediction_figures,
@@ -19,14 +19,14 @@ from windlab.reporting import (
 def _arrays(
     window_count: int = 7,
     horizon: int = 24,
-    airport_count: int = 4,
+    panel_count: int = 4,
     target_count: int = 1,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.int64]]:
-    size = window_count * horizon * airport_count * target_count
+    size = window_count * horizon * panel_count * target_count
     predictions = np.arange(size, dtype=np.float64).reshape(
         window_count,
         horizon,
-        airport_count,
+        panel_count,
         target_count,
     )
     targets = predictions + 1000.0
@@ -46,8 +46,8 @@ def test_save_test_prediction_figures_generates_expected_paths(tmp_path: Path) -
         targets=targets,
         target_timestamps=timestamps,
         output_dir=figure_dir,
-        airport_labels=["ZGSZ", "ZGGG", "VHHH", "VMMC"],
-        target_name="sknt",
+        panel_labels=["panel_0", "panel_1", "panel_2", "panel_3"],
+        target_name="feature_0",
     )
 
     expected_names = [
@@ -127,7 +127,7 @@ def test_save_test_prediction_figures_filters_to_observed_points(
 ) -> None:
     predictions, targets, timestamps = _arrays(
         window_count=5,
-        airport_count=1,
+        panel_count=1,
     )
     observed_mask = np.zeros_like(predictions, dtype=bool)
     observed_mask[:, 0, 0, 0] = np.array([True, False, True, True, False], dtype=bool)
@@ -155,7 +155,7 @@ def test_save_test_prediction_figures_filters_to_observed_points(
             target_timestamps=timestamps,
             observed_target_mask=observed_mask,
             output_dir=tmp_path / "figures",
-            airport_labels=["ZGSZ"],
+            panel_labels=["panel_0"],
             leads=[1],
         )
 

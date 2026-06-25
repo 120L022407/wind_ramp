@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from windlab.data.normalization import (
+from tsbench.data.normalization import (
     apply_normalization,
     fit_normalization,
     load_normalization_state,

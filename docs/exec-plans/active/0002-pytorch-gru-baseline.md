@@ -25,9 +25,9 @@ normalization, metric masks, and experiment artifact layout.
 1. Extend config schema and `config/gru/baseline_hourly.yaml` with GRU layer
    count, dropout, learning rate, batch size, epoch count, patience, weight
    decay, and device.
-2. Replace `src/windlab/models/gru.py` with `torch.nn.GRU` plus a projection
+2. Replace `src/tsbench/models/gru.py` with `torch.nn.GRU` plus a projection
    head that returns `prediction` shaped
-   `[batch, forecast_steps, airport, target]`.
+   `[batch, forecast_steps, panel, target]`.
 3. Add PyTorch masked MSE loss while preserving NumPy metric computation for
    saved/evaluation metrics.
 4. Update the generic Trainer to use `DataLoader`, forward, masked loss,

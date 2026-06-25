@@ -6,15 +6,15 @@ import pytest
 import torch
 from torch import nn
 
-from windlab.config import load_config
-from windlab.models.dlinear import DLinearModel
-from windlab.models.gru import GRUModel
-from windlab.models.hcan import HCANModel
-from windlab.models.itransformer import ITransformerModel
-from windlab.models.patchtst import PatchTSTModel
-from windlab.models.tfps import TFPSModel
-from windlab.models.timebridge import TimeBridgeModel
-from windlab.registry import MODELS
+from tsbench.config import load_config
+from tsbench.models.dlinear import DLinearModel
+from tsbench.models.gru import GRUModel
+from tsbench.models.hcan import HCANModel
+from tsbench.models.itransformer import ITransformerModel
+from tsbench.models.patchtst import PatchTSTModel
+from tsbench.models.tfps import TFPSModel
+from tsbench.models.timebridge import TimeBridgeModel
+from tsbench.registry import MODELS
 
 
 def _common_kwargs() -> dict[str, int]:
@@ -22,7 +22,7 @@ def _common_kwargs() -> dict[str, int]:
         "input_size": 52,
         "input_steps": 24,
         "forecast_steps": 24,
-        "airport_count": 4,
+        "panel_count": 4,
         "target_size": 1,
     }
 
@@ -179,7 +179,7 @@ def test_15min_baseline_configs_build_models_with_expected_shape(
         input_size=52,
         input_steps=96,
         forecast_steps=96,
-        airport_count=1,
+        panel_count=1,
         target_size=1,
         **config.model.parameters,
     )
@@ -348,7 +348,7 @@ def test_tfps_rejects_incompatible_subspace_size() -> None:
             input_size=10,
             input_steps=24,
             forecast_steps=24,
-            airport_count=2,
+            panel_count=2,
             target_size=1,
             d_model=16,
             num_layers=1,
@@ -407,7 +407,7 @@ def test_tfps_forecast_steps_control_prediction_length() -> None:
         input_size=52,
         input_steps=24,
         forecast_steps=12,
-        airport_count=4,
+        panel_count=4,
         target_size=1,
         d_model=16,
         num_layers=1,

@@ -12,7 +12,7 @@ framework through the current model registry and configuration system.
 
 - Preserve the existing train/evaluate entry points.
 - Preserve the current batch/output contract:
-  `[batch, input_steps, airport, feature] -> prediction [batch, forecast_steps, airport, target]`.
+  `[batch, input_steps, panel, feature] -> prediction [batch, forecast_steps, panel, target]`.
 - Extend model config validation with explicit per-model fields.
 - Register all new models through `MODELS`.
 - Add focused model contract tests for shape, forward, backward, batch size 1,

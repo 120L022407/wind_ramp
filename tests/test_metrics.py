@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from windlab.metrics import compute_metrics
+from tsbench.metrics import compute_metrics
 
 
 def test_metrics_use_masked_observations_only() -> None:

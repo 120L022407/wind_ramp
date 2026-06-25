@@ -4,7 +4,7 @@
 
 Add a TFPS model inspired by "Learning Pattern-Specific Experts for Time Series
 Forecasting Under Patch-level Distribution Shift" to the existing unified
-forecasting framework for the current 24h -> 24h airport wind-speed task.
+forecasting framework for the current 24h -> 24h panel multivariate time-series task.
 
 ## Non-goals
 
@@ -17,7 +17,7 @@ forecasting framework for the current 24h -> 24h airport wind-speed task.
 
 ## Scope
 
-- Implement TFPS as one registered PyTorch model under `src/windlab/models/`.
+- Implement TFPS as one registered PyTorch model under `src/tsbench/models/`.
 - Extend the existing explicit model config validation for `model.name: tfps`.
 - Add baseline and ablation YAML configs under `config/tfps/`.
 - Document faithful components and project adaptations in `docs/models.md`.
@@ -26,8 +26,8 @@ forecasting framework for the current 24h -> 24h airport wind-speed task.
 
 ## Design
 
-- Input remains `[batch, input_steps, airport, feature]`.
-- Output remains `{"prediction": [batch, forecast_steps, airport, target], ...}`.
+- Input remains `[batch, input_steps, panel, feature]`.
+- Output remains `{"prediction": [batch, forecast_steps, panel, target], ...}`.
 - Airports and input variables are flattened into variates, matching existing
   PatchTST/iTransformer adaptations.
 - Time branch uses patch embedding, learnable position embeddings, and a
@@ -38,7 +38,7 @@ forecasting framework for the current 24h -> 24h airport wind-speed task.
 - Each branch routes patch-level tokens through top-k MLP experts using the
   branch's pattern affinities.
 - Branch outputs are concatenated and projected to the configured forecast
-  horizon, then projected to airport target variables.
+  horizon, then projected to panel target variables.
 
 ## Implementation Steps
 

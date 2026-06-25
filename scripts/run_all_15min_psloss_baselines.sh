@@ -35,8 +35,8 @@ echo "Output root: ${OUTPUT_ROOT}"
 echo "Run evaluation: ${RUN_EVALUATION}"
 echo "GPU_IDS: ${GPU_IDS[*]}"
 echo "Launch dir: ${LAUNCH_DIR}"
-if [[ -n "${AIRPORT_WIND_DATA_ROOT:-}" ]]; then
-  echo "AIRPORT_WIND_DATA_ROOT: ${AIRPORT_WIND_DATA_ROOT}"
+if [[ -n "${TS_BENCHMARK_DATA_ROOT:-}" ]]; then
+  echo "TS_BENCHMARK_DATA_ROOT: ${TS_BENCHMARK_DATA_ROOT}"
 fi
 
 for index in "${!BASELINE_CONFIGS[@]}"; do

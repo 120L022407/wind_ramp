@@ -13,14 +13,14 @@ EXPECTED_TRAIN_ENTRY = PROJECT_ROOT / "scripts" / "train.py"
 EXPECTED_EVAL_ENTRY = PROJECT_ROOT / "scripts" / "evaluate.py"
 
 FORBIDDEN_IMPORT_PREFIXES: dict[Path, tuple[str, ...]] = {
-    PROJECT_ROOT / "src" / "windlab" / "config.py": (
-        "windlab.trainer",
-        "windlab.evaluator",
-        "windlab.models",
+    PROJECT_ROOT / "src" / "tsbench" / "config.py": (
+        "tsbench.trainer",
+        "tsbench.evaluator",
+        "tsbench.models",
     ),
-    PROJECT_ROOT / "src" / "windlab" / "data": (
-        "windlab.trainer",
-        "windlab.evaluator",
+    PROJECT_ROOT / "src" / "tsbench" / "data": (
+        "tsbench.trainer",
+        "tsbench.evaluator",
     ),
 }
 
@@ -65,14 +65,14 @@ def _check_entrypoints(errors: list[str]) -> None:
 
 def _check_trainer_classes(errors: list[str]) -> None:
     trainer_classes: list[str] = []
-    for path in _iter_python_files(PROJECT_ROOT / "src" / "windlab"):
+    for path in _iter_python_files(PROJECT_ROOT / "src" / "tsbench"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef) and node.name.endswith("Trainer"):
                 trainer_classes.append(str(path.relative_to(PROJECT_ROOT)))
-    if trainer_classes != ["src/windlab/trainer.py"]:
+    if trainer_classes != ["src/tsbench/trainer.py"]:
         errors.append(
-            "Trainer classes must exist only in src/windlab/trainer.py, got "
+            "Trainer classes must exist only in src/tsbench/trainer.py, got "
             + str(trainer_classes)
         )
 
@@ -84,7 +84,7 @@ def _matches_scope(scope: Path, path: Path) -> bool:
 
 
 def _check_forbidden_imports(errors: list[str]) -> None:
-    for path in _iter_python_files(PROJECT_ROOT / "src" / "windlab"):
+    for path in _iter_python_files(PROJECT_ROOT / "src" / "tsbench"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         imports = _collect_import_names(tree)
         for scope, forbidden_prefixes in FORBIDDEN_IMPORT_PREFIXES.items():

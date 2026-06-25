@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .helpers import create_series_fixture, create_synthetic_data_root
+from .helpers import create_panel_fixture, create_synthetic_data_root
 
 
 def test_training_and_evaluation_smoke(tmp_path: Path) -> None:
@@ -21,26 +21,26 @@ runtime:
   output_root: {output_root}
 data:
   root: {data_root}
-  source: series
-  airports: [ZGSZ, ZGGG, VHHH, VMMC]
-  target_airports: [ZGSZ]
+  source: panel
+  panels: [panel_0, panel_1, panel_2, panel_3]
+  target_panels: [panel_0]
   input_variables:
     [
-      sknt,
-      wind_dir_sin,
-      wind_dir_cos,
-      tmpf,
-      alti,
-      dwpf,
-      relh,
-      gust,
-      hour_sin,
-      hour_cos,
-      month_sin,
-      month_cos,
-      day_of_year_norm,
+      feature_0,
+      feature_1,
+      feature_2,
+      feature_3,
+      feature_4,
+      feature_5,
+      feature_6,
+      feature_7,
+      time_feature_0,
+      time_feature_1,
+      time_feature_2,
+      time_feature_3,
+      time_feature_4,
     ]
-  target_variables: [sknt]
+  target_variables: [feature_0]
   time_resolution: 1h
   input_steps: 24
   forecast_steps: 24
@@ -112,11 +112,11 @@ runtime:
   output_root: {output_root}
 data:
   root: {data_root}
-  source: series
-  airports: [ZGSZ, ZGGG, VHHH, VMMC]
-  target_airports: [ZGSZ]
-  input_variables: [sknt]
-  target_variables: [sknt]
+  source: panel
+  panels: [panel_0, panel_1, panel_2, panel_3]
+  target_panels: [panel_0]
+  input_variables: [feature_0]
+  target_variables: [feature_0]
   time_resolution: 1h
   input_steps: 24
   forecast_steps: 24
@@ -183,11 +183,11 @@ runtime:
   output_root: {output_root}
 data:
   root: {data_root}
-  source: series
-  airports: [ZGSZ, ZGGG, VHHH, VMMC]
-  target_airports: [ZGSZ]
-  input_variables: [sknt]
-  target_variables: [sknt]
+  source: panel
+  panels: [panel_0, panel_1, panel_2, panel_3]
+  target_panels: [panel_0]
+  input_variables: [feature_0]
+  target_variables: [feature_0]
   time_resolution: 1h
   input_steps: 24
   forecast_steps: 24
@@ -254,11 +254,11 @@ runtime:
   output_root: {output_root}
 data:
   root: {data_root}
-  source: series
-  airports: [ZGSZ, ZGGG, VHHH, VMMC]
-  target_airports: [ZGSZ]
-  input_variables: [sknt]
-  target_variables: [sknt]
+  source: panel
+  panels: [panel_0, panel_1, panel_2, panel_3]
+  target_panels: [panel_0]
+  input_variables: [feature_0]
+  target_variables: [feature_0]
   time_resolution: 1h
   input_steps: 24
   forecast_steps: 24
@@ -336,26 +336,26 @@ runtime:
   output_root: {output_root}
 data:
   root: {data_root}
-  source: series
-  airports: [ZGSZ, ZGGG, VHHH, VMMC]
-  target_airports: [ZGSZ]
+  source: panel
+  panels: [panel_0, panel_1, panel_2, panel_3]
+  target_panels: [panel_0]
   input_variables:
     [
-      sknt,
-      wind_dir_sin,
-      wind_dir_cos,
-      tmpf,
-      alti,
-      dwpf,
-      relh,
-      gust,
-      hour_sin,
-      hour_cos,
-      month_sin,
-      month_cos,
-      day_of_year_norm,
+      feature_0,
+      feature_1,
+      feature_2,
+      feature_3,
+      feature_4,
+      feature_5,
+      feature_6,
+      feature_7,
+      time_feature_0,
+      time_feature_1,
+      time_feature_2,
+      time_feature_3,
+      time_feature_4,
     ]
-  target_variables: [sknt]
+  target_variables: [feature_0]
   time_resolution: 1h
   input_steps: 24
   forecast_steps: 24
@@ -429,11 +429,11 @@ runtime:
   output_root: {output_root}
 data:
   root: {data_root}
-  source: series
-  airports: [ZGSZ, ZGGG, VHHH, VMMC]
-  target_airports: [ZGSZ]
-  input_variables: [sknt]
-  target_variables: [sknt]
+  source: panel
+  panels: [panel_0, panel_1, panel_2, panel_3]
+  target_panels: [panel_0]
+  input_variables: [feature_0]
+  target_variables: [feature_0]
   time_resolution: 1h
   input_steps: 24
   forecast_steps: 24
@@ -498,9 +498,9 @@ evaluation:
 
 def test_patchtst_series_15min_training_and_evaluation_smoke(tmp_path: Path) -> None:
     data_root = tmp_path / "synthetic_data"
-    create_series_fixture(
-        data_root / "series_15min",
-        source="series_15min",
+    create_panel_fixture(
+        data_root / "panel_15min",
+        source="panel_15min",
         shapes={"train": 224, "val": 208, "test": 208},
     )
     output_root = tmp_path / "outputs"
@@ -514,26 +514,26 @@ runtime:
   output_root: {output_root}
 data:
   root: {data_root}
-  source: series_15min
-  airports: [ZGSZ, ZGGG, VHHH, VMMC]
-  target_airports: [ZGSZ]
+  source: panel_15min
+  panels: [panel_0, panel_1, panel_2, panel_3]
+  target_panels: [panel_0]
   input_variables:
     [
-      sknt,
-      wind_dir_sin,
-      wind_dir_cos,
-      tmpf,
-      alti,
-      dwpf,
-      relh,
-      gust,
-      hour_sin,
-      hour_cos,
-      month_sin,
-      month_cos,
-      day_of_year_norm,
+      feature_0,
+      feature_1,
+      feature_2,
+      feature_3,
+      feature_4,
+      feature_5,
+      feature_6,
+      feature_7,
+      time_feature_0,
+      time_feature_1,
+      time_feature_2,
+      time_feature_3,
+      time_feature_4,
     ]
-  target_variables: [sknt]
+  target_variables: [feature_0]
   time_resolution: 15min
   input_steps: 96
   forecast_steps: 96

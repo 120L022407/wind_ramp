@@ -3,39 +3,42 @@
 ## Scope
 
 This repository provides a single training path and a single evaluation path
-for airport wind-speed forecasting experiments.
+for generic multivariate time-series forecasting experiments.
 
-Stage 0 implements one CPU-friendly baseline for:
+Stage 0 implements CPU-friendly baselines over a panel-style data contract.
 
-- data source: `series`;
-- model: `gru`;
-- task: past 24 hours to next 24 hours.
+Current supported source identifiers:
 
-Future support for `series_15min`, `EC`, additional models, and richer metrics
-must extend the existing interfaces instead of adding copied entry points or
+- `panel`
+- `panel_15min`
+- `panel_15min_cubic`
+- `grid`
+
+Future support for additional datasets, models, and metrics must extend the
+existing interfaces instead of adding copied entry points or
 experiment-specific trainers.
 
-Current experiment default for new training runs and model comparisons:
+Current default experiment preference for new benchmark runs:
 
-- data source: `series_15min`;
+- data source: `panel_15min`;
 - task: past 24 hours to next 24 hours;
 - operational config shape: `input_steps=96`, `forecast_steps=96`;
-- target airport: `ZGSZ`.
+- target panel: `panel_0`.
 
-Implemented model backbones and their project adaptations are documented in
+Implemented model backbones and their framework adaptations are documented in
 `docs/models.md`.
-Implemented reusable training losses and their project adaptations are
+Implemented reusable training losses and their framework adaptations are
 documented in `docs/losses.md`.
 
-## Repository structure
+## Repository Structure
 
 ```text
 config/
-  gru/
 scripts/
   train.py
   evaluate.py
-src/windlab/
+  build_benchmark_dataset.py
+src/tsbench/
   config.py
   registry.py
   trainer.py
@@ -48,23 +51,25 @@ src/windlab/
 tests/
 ```
 
-## Entry points
+## Entry Points
 
 - Training entry point: `scripts/train.py`
 - Evaluation entry point: `scripts/evaluate.py`
 
 These scripts only parse arguments, load configuration, and delegate to
-reusable `windlab` functions.
+reusable `tsbench` functions.
 
 No model-specific or experiment-specific `train_*.py` or `evaluate_*.py`
 scripts are allowed.
 
-## Data flow
+## Data Flow
 
 ```text
-preprocessed split files
+raw public benchmark CSV (optional)
+    -> benchmark builder
+    -> preprocessed split files
     -> loader validation
-    -> airport and variable selection
+    -> panel/feature selection
     -> train-only normalization
     -> split-local window construction
     -> model-ready batch arrays
@@ -74,6 +79,24 @@ preprocessed split files
 `docs/data.md` is the human-readable source of truth for supported data shapes,
 ordering, units, and mask semantics.
 
+## Data Contract
+
+The generic supervised forecasting contract is:
+
+```text
+inputs:  [batch, input_steps, panel, feature]
+targets: [batch, forecast_steps, target_panel, target_feature]
+```
+
+The model output contract is:
+
+```text
+prediction: [batch, forecast_steps, target_panel, target_feature]
+```
+
+The framework keeps `input_steps` / `forecast_steps` in configuration and uses
+`panel` to denote the entity axis for panel-style multivariate sequences.
+
 ## Configuration
 
 Experiments are declared in YAML under `config/<model>/<experiment>.yaml`.
@@ -81,7 +104,7 @@ Experiments are declared in YAML under `config/<model>/<experiment>.yaml`.
 Each experiment is self-contained and must define:
 
 - data source and data root;
-- selected airports, variables, and targets;
+- selected panels, variables, and targets;
 - input and forecast lengths;
 - normalization behavior;
 - loss settings;
@@ -93,16 +116,17 @@ Deep inheritance is intentionally avoided. Shell wrappers may select a config
 file and override operational settings such as output location, but not define a
 second configuration system.
 
-Unless a task explicitly requests otherwise, prefer `series_15min` baselines
-over hourly baselines when adding new experiment configs or launch scripts.
+Unless a task explicitly requests otherwise, prefer `panel_15min` baselines
+over hourly `panel` baselines when adding new experiment configs or launch
+scripts.
 
-## Dependency boundaries
+## Dependency Boundaries
 
 Allowed high-level dependency direction:
 
 ```text
-scripts -> windlab.config
-scripts -> windlab.trainer / windlab.evaluator
+scripts -> tsbench.config
+scripts -> tsbench.trainer / tsbench.evaluator
 
 trainer / evaluator -> config, registry, data, metrics, losses, utils, models
 models -> utils
@@ -122,22 +146,22 @@ Forbidden patterns:
 
 The repository includes automated architecture checks for these constraints.
 
-## Baseline training design
+## Baseline Training Design
 
-The baseline uses PyTorch and remains CPU-friendly for local smoke tests:
+The baseline path uses PyTorch and remains CPU-friendly for local smoke tests:
 
-- input data comes from the `series` source;
-- the model interface is GRU-shaped and produces
-  `[batch, forecast_steps, airport, target]`;
-- `torch.nn.GRU` encodes `[batch, input_steps, airport * feature]`;
-- a projection head maps the final hidden state to all forecast steps;
-- the current baseline config keeps four-airport inputs but targets only
-  `ZGSZ`, so the baseline output shape is `[batch, 24, 1, 1]`;
-- local tests use synthetic data and a small CPU run.
+- input data comes from a panel-style source;
+- the baseline output follows
+  `[batch, forecast_steps, target_panel, target_feature]`;
+- recurrent and Transformer-style models consume
+  `[batch, input_steps, panel, feature]`;
+- flattened baselines encode `panel * feature` variates while keeping the
+  unified batch contract intact;
+- local tests use synthetic data and a small CPU run only.
 
 This is a real trainable baseline and not a claim of state-of-the-art modeling.
 
-## Required artifacts
+## Required Artifacts
 
 Each successful training run saves:
 

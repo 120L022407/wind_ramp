@@ -46,7 +46,7 @@ loss:
 ## `mse`
 
 - masked mean squared error over the forecast contract
-  `[batch, horizon, airport, target]`;
+  `[batch, horizon, target_panel, target_feature]`;
 - respects the existing observed-target mask semantics.
 
 ## `hcan_auxiliary`
@@ -67,7 +67,7 @@ Faithful core from the paper "Fourier Amplitude and Correlation Loss":
 - the final selected Fourier loss is scaled by the square root of the signal
   length, matching the official implementation's scale factor adaptation.
 
-Project adaptation for the current wind-speed task:
+Project adaptation for the current multivariate time-series task:
 
 - the paper operates on 2D imagery, while this project predicts 1D future
   sequences, so FFT is applied only along the forecast horizon;
@@ -89,7 +89,7 @@ Supported params:
 `mask_mode` semantics:
 
 - `strict_real_only`: keep the previous default behavior and use only fully
-  observed `[batch, airport, target]` sequences across the whole forecast
+  observed `[batch, target_panel, target_feature]` sequences across the whole forecast
   horizon;
 - `all_points`: ignore the observed-target mask inside the Fourier term and use
   every forecast sequence, which is the recommended setting for current 15min
@@ -109,7 +109,7 @@ Forecasting":
 - is designed to be added on top of a point-wise reconstruction loss such as
   MSE, with the composite term weight acting as the paper's `ps_lambda`.
 
-Project adaptation for the current wind-speed task:
+Project adaptation for the current multivariate time-series task:
 
 - the paper is a reusable loss, not a new forecasting backbone, so it is
   integrated through the existing loss registry instead of adding a fake model
@@ -135,7 +135,7 @@ Supported params:
 
 `mask_mode` semantics:
 
-- `strict_real_only`: use only fully observed `[batch, airport, target]`
+- `strict_real_only`: use only fully observed `[batch, target_panel, target_feature]`
   sequences across the full forecast horizon;
 - `all_points`: ignore the observed-target mask inside the PS term, which is
   the recommended setting for current 15min sparse-mask baselines.

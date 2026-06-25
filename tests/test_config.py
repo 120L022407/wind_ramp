@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from windlab.config import ConfigError, load_config
+from tsbench.config import ConfigError, load_config
 
 
 def test_load_baseline_config() -> None:
     config = load_config("config/gru/baseline_hourly.yaml")
-    assert config.data.source == "series"
+    assert config.data.source == "panel"
     assert config.model.name == "gru"
-    assert config.data.target_airports == ["ZGSZ"]
+    assert config.data.target_panels == ["panel_0"]
     assert config.loss.name == "composite"
     assert len(config.loss.terms) == 1
     assert config.loss.terms[0].name == "mse"
@@ -37,9 +37,9 @@ def test_load_gru_facl_config() -> None:
 
 def test_load_gru_15min_config() -> None:
     config = load_config("config/gru/baseline_15min.yaml")
-    assert config.data.source == "series_15min"
+    assert config.data.source == "panel_15min"
     assert config.data.time_resolution == "15min"
-    assert config.data.target_airports == ["ZGSZ"]
+    assert config.data.target_panels == ["panel_0"]
     assert config.data.input_steps == 96
     assert config.data.forecast_steps == 96
     assert config.trainer.batch_size == 128
@@ -59,12 +59,171 @@ def test_load_gru_psloss_config() -> None:
 
 def test_load_gru_15min_cube_config() -> None:
     config = load_config("config/gru/baseline_15min_cube.yaml")
-    assert config.data.source == "series_15min_cubic"
+    assert config.data.source == "panel_15min_cubic"
     assert config.data.time_resolution == "15min"
-    assert config.data.target_airports == ["ZGSZ"]
+    assert config.data.target_panels == ["panel_0"]
     assert config.data.input_steps == 96
     assert config.data.forecast_steps == 96
     assert config.trainer.batch_size == 128
+
+
+@pytest.mark.parametrize(
+    ("config_path", "source", "input_steps", "forecast_steps"),
+    [
+        ("config/gru/etth1_hourly_96_192.yaml", "panel", 96, 192),
+        ("config/gru/etth1_15min_384_768.yaml", "panel_15min", 384, 768),
+    ],
+)
+def test_load_etth1_example_configs(
+    config_path: str,
+    source: str,
+    input_steps: int,
+    forecast_steps: int,
+) -> None:
+    config = load_config(config_path)
+    assert config.model.name == "gru"
+    assert config.data.root.endswith("/etth1")
+    assert config.data.source == source
+    assert config.data.panels == ["panel_0"]
+    assert config.data.input_variables == [
+        "HUFL",
+        "HULL",
+        "MUFL",
+        "MULL",
+        "LUFL",
+        "LULL",
+        "OT",
+    ]
+    assert config.data.target_variables == ["OT"]
+    assert config.data.input_steps == input_steps
+    assert config.data.forecast_steps == forecast_steps
+
+
+@pytest.mark.parametrize(
+    ("config_path", "model_name", "source", "input_steps", "forecast_steps"),
+    [
+        (
+            "config/tfps/benchmark_hourly_96_192.yaml",
+            "tfps",
+            "panel",
+            96,
+            192,
+        ),
+        (
+            "config/tfps/benchmark_hourly_96_192_facl.yaml",
+            "tfps",
+            "panel",
+            96,
+            192,
+        ),
+        (
+            "config/tfps/benchmark_hourly_96_192_psloss.yaml",
+            "tfps",
+            "panel",
+            96,
+            192,
+        ),
+        (
+            "config/tfps/benchmark_15min_384_768.yaml",
+            "tfps",
+            "panel_15min",
+            384,
+            768,
+        ),
+        (
+            "config/tfps/benchmark_15min_384_768_facl.yaml",
+            "tfps",
+            "panel_15min",
+            384,
+            768,
+        ),
+        (
+            "config/tfps/benchmark_15min_384_768_psloss.yaml",
+            "tfps",
+            "panel_15min",
+            384,
+            768,
+        ),
+        (
+            "config/hcan/benchmark_hourly_96_192.yaml",
+            "hcan",
+            "panel",
+            96,
+            192,
+        ),
+        (
+            "config/hcan/benchmark_hourly_96_192_facl.yaml",
+            "hcan",
+            "panel",
+            96,
+            192,
+        ),
+        (
+            "config/hcan/benchmark_hourly_96_192_psloss.yaml",
+            "hcan",
+            "panel",
+            96,
+            192,
+        ),
+        (
+            "config/hcan/benchmark_15min_384_768.yaml",
+            "hcan",
+            "panel_15min",
+            384,
+            768,
+        ),
+        (
+            "config/hcan/benchmark_15min_384_768_facl.yaml",
+            "hcan",
+            "panel_15min",
+            384,
+            768,
+        ),
+        (
+            "config/hcan/benchmark_15min_384_768_psloss.yaml",
+            "hcan",
+            "panel_15min",
+            384,
+            768,
+        ),
+    ],
+)
+def test_load_benchmark_configs_with_dataset_env_overrides(
+    monkeypatch: pytest.MonkeyPatch,
+    config_path: str,
+    model_name: str,
+    source: str,
+    input_steps: int,
+    forecast_steps: int,
+) -> None:
+    monkeypatch.setenv("TS_BENCHMARK_DATA_ROOT", "/tmp/benchmarks")
+    monkeypatch.setenv("TS_BENCHMARK_DATASET", "traffic")
+    monkeypatch.setenv(
+        "TS_BENCHMARK_PANELS",
+        "sensor_0,sensor_1,sensor_2,sensor_3",
+    )
+    monkeypatch.setenv(
+        "TS_BENCHMARK_TARGET_PANELS",
+        "sensor_0,sensor_1,sensor_2,sensor_3",
+    )
+    monkeypatch.setenv("TS_BENCHMARK_INPUT_VARIABLES", "occupancy")
+    monkeypatch.setenv("TS_BENCHMARK_TARGET_VARIABLES", "occupancy")
+
+    config = load_config(config_path)
+    assert config.model.name == model_name
+    assert config.data.root == "/tmp/benchmarks/traffic"
+    assert config.data.source == source
+    assert config.data.panels == ["sensor_0", "sensor_1", "sensor_2", "sensor_3"]
+    assert config.data.target_panels == [
+        "sensor_0",
+        "sensor_1",
+        "sensor_2",
+        "sensor_3",
+    ]
+    assert config.data.input_variables == ["occupancy"]
+    assert config.data.target_variables == ["occupancy"]
+    assert config.data.input_steps == input_steps
+    assert config.data.forecast_steps == forecast_steps
 
 
 @pytest.mark.parametrize(
@@ -256,10 +415,10 @@ runtime:
   output_root: outputs
 data:
   root: data
-  source: series
-  airports: [ZGSZ]
-  input_variables: [sknt]
-  target_variables: [sknt]
+  source: panel
+  panels: [panel_0]
+  input_variables: [feature_0]
+  target_variables: [feature_0]
   time_resolution: 1h
   input_steps: 24
   forecast_steps: 24
@@ -294,10 +453,10 @@ runtime:
   output_root: outputs
 data:
   root: data
-  source: series
-  airports: [ZGSZ]
-  input_variables: [gust]
-  target_variables: [sknt]
+  source: panel
+  panels: [panel_0]
+  input_variables: [feature_7]
+  target_variables: [feature_0]
   time_resolution: 1h
   input_steps: 24
   forecast_steps: 24
@@ -321,8 +480,8 @@ evaluation:
         load_config(config_path)
 
 
-def test_config_rejects_target_airport_outside_inputs(tmp_path: Path) -> None:
-    config_path = tmp_path / "invalid_target_airport.yaml"
+def test_config_rejects_target_panel_outside_inputs(tmp_path: Path) -> None:
+    config_path = tmp_path / "invalid_target_panel.yaml"
     config_path.write_text(
         """
 experiment:
@@ -332,11 +491,11 @@ runtime:
   output_root: outputs
 data:
   root: data
-  source: series
-  airports: [ZGSZ]
-  target_airports: [ZGGG]
-  input_variables: [sknt]
-  target_variables: [sknt]
+  source: panel
+  panels: [panel_0]
+  target_panels: [panel_1]
+  input_variables: [feature_0]
+  target_variables: [feature_0]
   time_resolution: 1h
   input_steps: 24
   forecast_steps: 24
@@ -364,8 +523,68 @@ evaluation:
 """,
         encoding="utf-8",
     )
-    with pytest.raises(ConfigError, match="target_airports"):
+    with pytest.raises(ConfigError, match="target_panels"):
         load_config(config_path)
+
+
+def test_config_accepts_bracketed_string_list_env_values(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config_path = tmp_path / "env_list.yaml"
+    config_path.write_text(
+        """
+experiment:
+  name: env_list
+  seed: 1
+runtime:
+  output_root: outputs
+data:
+  root: data
+  source: panel
+  panels: ${TEST_PANELS}
+  target_panels: ${TEST_TARGET_PANELS}
+  input_variables: ${TEST_INPUT_VARIABLES}
+  target_variables: ${TEST_TARGET_VARIABLES}
+  time_resolution: 1h
+  input_steps: 24
+  forecast_steps: 24
+normalization:
+  enabled: true
+  method: zscore
+  fit_split: train
+  apply_to_inputs: true
+model:
+  name: gru
+  hidden_size: 8
+  num_layers: 1
+  dropout: 0.0
+trainer:
+  device: cpu
+  batch_size: 2
+  epochs: 1
+  patience: 1
+  learning_rate: 0.001
+  weight_decay: 0.0
+  min_delta: 0.0
+evaluation:
+  metrics: ${TEST_METRICS}
+  real_observation_only: true
+""",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("TEST_PANELS", "[panel_0, panel_1]")
+    monkeypatch.setenv("TEST_TARGET_PANELS", "[panel_1]")
+    monkeypatch.setenv("TEST_INPUT_VARIABLES", "[feature_0, feature_1]")
+    monkeypatch.setenv("TEST_TARGET_VARIABLES", "[feature_1]")
+    monkeypatch.setenv("TEST_METRICS", "[mae, rmse]")
+
+    config = load_config(config_path)
+    assert config.data.panels == ["panel_0", "panel_1"]
+    assert config.data.target_panels == ["panel_1"]
+    assert config.data.input_variables == ["feature_0", "feature_1"]
+    assert config.data.target_variables == ["feature_1"]
+    assert config.evaluation.metrics == ["mae", "rmse"]
 
 
 def test_config_rejects_transformer_head_mismatch(tmp_path: Path) -> None:
@@ -694,10 +913,10 @@ runtime:
   output_root: outputs
 data:
   root: data
-  source: series
-  airports: [ZGSZ]
-  input_variables: [sknt]
-  target_variables: [sknt]
+  source: panel
+  panels: [panel_0]
+  input_variables: [feature_0]
+  target_variables: [feature_0]
   time_resolution: 1h
   input_steps: 24
   forecast_steps: 24

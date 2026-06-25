@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from windlab.registry import Registry, RegistryError
+from tsbench.registry import Registry, RegistryError
 
 
 def test_registry_rejects_duplicate_key() -> None:

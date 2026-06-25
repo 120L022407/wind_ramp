@@ -22,7 +22,7 @@ the unified training framework, with explicit mask handling and focused
 
 1. Add config-schema validation for PS-loss params and document the adaptation
    choice that this paper is integrated as a generic loss term, not a model.
-2. Implement the PS loss term in `windlab.losses`, including explicit
+2. Implement the PS loss term in `tsbench.losses`, including explicit
    project-level mask semantics and training-only behavior that matches the
    official code's MSE-only validation path.
 3. Add minimal experiment YAMLs, focused unit coverage, and one tiny smoke test,

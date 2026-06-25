@@ -3,7 +3,7 @@
 ## Goal
 
 Add a TimeBridge model to the existing unified forecasting framework for the
-current 24h -> 24h airport wind-speed task.
+current 24h -> 24h panel multivariate time-series task.
 
 ## Non-goals
 
@@ -15,7 +15,7 @@ current 24h -> 24h airport wind-speed task.
 
 ## Scope
 
-- Implement the TimeBridge core model in `src/windlab/models/timebridge.py`.
+- Implement the TimeBridge core model in `src/tsbench/models/timebridge.py`.
 - Register `timebridge` in the existing model registry.
 - Extend explicit config validation for `model.name: timebridge`.
 - Add baseline and minimal ablation configs under `config/timebridge/`.
@@ -26,9 +26,9 @@ current 24h -> 24h airport wind-speed task.
 ## Design Notes
 
 - Keep the existing contract:
-  `inputs [batch, input_steps, airport, feature] -> prediction [batch, forecast_steps, airport, target]`.
+  `inputs [batch, input_steps, panel, feature] -> prediction [batch, forecast_steps, panel, target]`.
 - Adapt the paper's `x_enc + x_mark_enc` input by splitting the last
-  `shared_time_feature_count` features from the current airport-feature tensor
+  `shared_time_feature_count` features from the current panel-feature tensor
   as shared time channels, following `docs/data.md`.
 - Preserve the paper's core blocks:
   patch embedding, integrated attention, optional patch sampling, and
@@ -55,7 +55,7 @@ python3 -m pytest
   per-window normalization directly in `forecast`; this integration follows the
   released code behavior instead of exposing a dead config flag.
 - Official code expects separate temporal marker inputs; this project adapts the
-  documented shared time features from the current `series` layout.
+  documented shared time features from the current `panel` layout.
 - Some official training arguments appear trainer-specific rather than model
   core; they are intentionally not migrated.
 

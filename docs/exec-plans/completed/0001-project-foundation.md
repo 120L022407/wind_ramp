@@ -4,7 +4,7 @@
 
 ## 1. Goal
 
-Build a small, maintainable, configuration-driven airport wind-speed
+Build a small, maintainable, configuration-driven panel multivariate time-series
 forecasting framework.
 
 The datasets are already preprocessed and already divided into train,
@@ -28,9 +28,9 @@ The authoritative human-readable data definition is `docs/data.md`.
 
 It documents:
 
-- `series`;
-- `series_15min`;
-- `EC`;
+- `panel`;
+- `panel_15min`;
+- `grid`;
 - filenames, shapes, ordering, units, masks, resolutions, channels, and grids.
 
 Runtime `metadata.json` files must also be validated by loaders.
@@ -47,32 +47,32 @@ Research data must not be committed to Git.
 Recommended server layout:
 
 ```text
-/mnt/md0/sh/datasets/airport_wind/
-├── series/
-├── series_15min/
-└── EC/
+/mnt/md0/sh/datasets/panel_wind/
+├── panel/
+├── panel_15min/
+└── grid/
 ```
 
 Optional local layout:
 
 ```text
-airport_wind_lab/data/
-├── series/
-├── series_15min/
-└── EC/
+ts_benchmark_lab/data/
+├── panel/
+├── panel_15min/
+└── grid/
 ```
 
 Set the root with:
 
 ```bash
-export AIRPORT_WIND_DATA_ROOT=/mnt/md0/sh/datasets/airport_wind
+export TS_BENCHMARK_DATA_ROOT=/mnt/md0/sh/datasets/panel_wind
 ```
 
 Experiment YAML:
 
 ```yaml
 data:
-  root: ${AIRPORT_WIND_DATA_ROOT}
+  root: ${TS_BENCHMARK_DATA_ROOT}
 ```
 
 Do not hardcode machine-specific paths in Python.
@@ -95,7 +95,7 @@ This milestone does not:
 ## 5. Target structure
 
 ```text
-airport_wind_lab/
+ts_benchmark_lab/
 ├── AGENTS.md
 ├── ARCHITECTURE.md
 ├── README.md
@@ -109,7 +109,7 @@ airport_wind_lab/
 │   ├── decisions/
 │   └── exec-plans/{active,completed}/
 ├── scripts/{train.py,evaluate.py}
-├── src/windlab/
+├── src/tsbench/
 │   ├── config.py
 │   ├── registry.py
 │   ├── trainer.py
@@ -117,7 +117,7 @@ airport_wind_lab/
 │   ├── losses.py
 │   ├── metrics.py
 │   ├── utils.py
-│   ├── data/{loaders.py,series.py,normalization.py,windows.py}
+│   ├── data/{loaders.py,panel.py,normalization.py,windows.py}
 │   └── models/<first-model>.py
 ├── tests/
 │   ├── test_config.py
@@ -149,7 +149,7 @@ python scripts/evaluate.py --run-dir outputs/<run-name>
 ```
 
 Entry points only parse arguments, load configuration, call reusable
-`windlab` functions, and report results.
+`tsbench` functions, and report results.
 
 Do not create model- or experiment-specific train/evaluate scripts.
 
@@ -165,7 +165,7 @@ config/
 Each YAML is a complete experiment and may define:
 
 - experiment name, seed, and output root;
-- data root, source, selected airports, variables, and targets;
+- data root, source, selected panels, variables, and targets;
 - input and forecast lengths;
 - normalization;
 - model, loss, optimizer, and trainer settings;
@@ -196,15 +196,15 @@ Duplicate and unknown keys must raise clear errors.
 
 `data/loaders.py`:
 
-- load `series`, `series_15min`, and `EC`;
+- load `panel`, `panel_15min`, and `grid`;
 - read metadata and original masks;
 - validate files, dimensions, shapes, and metadata;
 - never change time resolution.
 
-`data/series.py`:
+`data/panel.py`:
 
 - organize existing train, validation, and test splits;
-- select configured airports, variables, and targets;
+- select configured panels, variables, and targets;
 - attach optional masks and ERA5 arrays;
 - validate alignment;
 - never recreate splits.

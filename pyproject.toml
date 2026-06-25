@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "airport-wind-lab"
+name = "ts-benchmark-lab"
 version = "0.1.0"
-description = "Configuration-driven airport wind-speed forecasting framework"
+description = "Configuration-driven panel multivariate time-series forecasting framework"
 requires-python = ">=3.12"
 dependencies = [
   "matplotlib>=3.8",

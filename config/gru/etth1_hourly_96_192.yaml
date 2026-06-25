@@ -1,0 +1,42 @@
+experiment:
+  name: gru_etth1_hourly_96_192
+  seed: 7
+
+runtime:
+  output_root: outputs
+
+data:
+  root: ${TS_BENCHMARK_DATA_ROOT:-data}/etth1
+  source: panel
+  panels: [panel_0]
+  target_panels: [panel_0]
+  input_variables: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+  target_variables: [OT]
+  time_resolution: 1h
+  input_steps: 96
+  forecast_steps: 192
+
+normalization:
+  enabled: true
+  method: zscore
+  fit_split: train
+  apply_to_inputs: true
+
+model:
+  name: gru
+  hidden_size: 64
+  num_layers: 1
+  dropout: 0.0
+
+trainer:
+  device: cuda
+  batch_size: 128
+  epochs: 50
+  patience: 8
+  learning_rate: 0.001
+  weight_decay: 0.0
+  min_delta: 0.0
+
+evaluation:
+  metrics: [mae, rmse]
+  real_observation_only: true

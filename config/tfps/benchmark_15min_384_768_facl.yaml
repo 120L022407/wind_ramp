@@ -1,0 +1,69 @@
+experiment:
+  name: tfps_${TS_BENCHMARK_DATASET:-etth1}_15min_384_768_facl
+  seed: 7
+
+runtime:
+  output_root: outputs
+
+data:
+  root: ${TS_BENCHMARK_DATA_ROOT:-data}/${TS_BENCHMARK_DATASET:-etth1}
+  source: panel_15min
+  panels: ${TS_BENCHMARK_PANELS:-panel_0}
+  target_panels: ${TS_BENCHMARK_TARGET_PANELS:-panel_0}
+  input_variables: ${TS_BENCHMARK_INPUT_VARIABLES:-HUFL,HULL,MUFL,MULL,LUFL,LULL,OT}
+  target_variables: ${TS_BENCHMARK_TARGET_VARIABLES:-OT}
+  time_resolution: 15min
+  input_steps: 384
+  forecast_steps: 768
+
+normalization:
+  enabled: true
+  method: zscore
+  fit_split: train
+  apply_to_inputs: true
+
+loss:
+  name: composite
+  terms:
+    - name: mse
+      weight: 1.0
+    - name: fourier_amplitude_correlation
+      weight: 0.2
+      params:
+        mode: paper_random
+        alpha: 0.1
+        mask_mode: all_points
+
+model:
+  name: tfps
+  d_model: 64
+  num_layers: 2
+  n_heads: 4
+  ff_dim: 128
+  dropout: 0.1
+  patch_len: 96
+  stride: 48
+  time_num_experts: 4
+  time_top_k: 2
+  frequency_num_experts: 4
+  frequency_top_k: 2
+  expert_hidden_size: 128
+  subspace_eta: 5.0
+  use_time_domain: true
+  use_frequency_domain: true
+  use_pattern_identifier: true
+  use_pattern_experts: true
+  noisy_gating: false
+
+trainer:
+  device: cuda
+  batch_size: 128
+  epochs: 50
+  patience: 8
+  learning_rate: 0.001
+  weight_decay: 0.0
+  min_delta: 0.0
+
+evaluation:
+  metrics: [mae, rmse, bias]
+  real_observation_only: true

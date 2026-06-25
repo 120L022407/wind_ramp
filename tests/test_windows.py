@@ -6,22 +6,22 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from windlab.config import load_config
-from windlab.data.series import build_series_data
-from windlab.data.windows import build_windowed_data
+from tsbench.config import load_config
+from tsbench.data.panel import build_panel_data
+from tsbench.data.windows import build_windowed_data
 
 from .helpers import create_synthetic_data_root
 
 
 def test_build_windows_keeps_splits_separate(tmp_path: Path) -> None:
     data_root = create_synthetic_data_root(tmp_path)
-    os.environ["AIRPORT_WIND_DATA_ROOT"] = str(data_root)
+    os.environ["TS_BENCHMARK_DATA_ROOT"] = str(data_root)
     config = load_config("config/gru/baseline_hourly.yaml")
 
-    prepared = build_series_data(config)
+    prepared = build_panel_data(config)
     assert prepared.train.values.shape == (72, 4, 13)
     assert prepared.train.targets.shape == (72, 1, 1)
-    assert prepared.train.target_airport_ids == ["ZGSZ"]
+    assert prepared.train.target_panel_ids == ["panel_0"]
     windowed = build_windowed_data(prepared, config)
 
     expected_train_samples = 72 - 24 - 24 + 1
@@ -29,13 +29,13 @@ def test_build_windows_keeps_splits_separate(tmp_path: Path) -> None:
     assert windowed.train.targets.shape == (expected_train_samples, 24, 1, 1)
     assert windowed.val.sample_ids[0] == "val-00000"
     assert windowed.train.target_time_index[0, 0] == 24
-    assert windowed.train.airport_ids == ["ZGSZ", "ZGGG", "VHHH", "VMMC"]
-    assert windowed.train.target_airport_ids == ["ZGSZ"]
+    assert windowed.train.panel_ids == ["panel_0", "panel_1", "panel_2", "panel_3"]
+    assert windowed.train.target_panel_ids == ["panel_0"]
     assert np.all(windowed.train.observed_target_mask)
 
 
-@pytest.mark.parametrize("source", ["series_15min", "series_15min_cubic"])
-def test_build_windows_aligns_original_mask_for_series_15min_like(
+@pytest.mark.parametrize("source", ["panel_15min", "panel_15min_cubic"])
+def test_build_windows_aligns_original_mask_for_panel_15min_like(
     tmp_path: Path,
     source: str,
 ) -> None:
@@ -51,10 +51,10 @@ runtime:
 data:
   root: {data_root}
   source: {source}
-  airports: [ZGSZ, ZGGG, VHHH, VMMC]
-  target_airports: [ZGSZ]
-  input_variables: [sknt]
-  target_variables: [sknt]
+  panels: [panel_0, panel_1, panel_2, panel_3]
+  target_panels: [panel_0]
+  input_variables: [feature_0]
+  target_variables: [feature_0]
   time_resolution: 15min
   input_steps: 4
   forecast_steps: 2
@@ -83,7 +83,7 @@ evaluation:
         encoding="utf-8",
     )
     config = load_config(config_path)
-    prepared = build_series_data(config)
+    prepared = build_panel_data(config)
     windowed = build_windowed_data(prepared, config)
     expected_mask = np.array([True, False])
     assert np.array_equal(
